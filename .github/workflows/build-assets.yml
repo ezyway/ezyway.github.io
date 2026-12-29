@@ -13,7 +13,7 @@ on:
       - 'js/app.js'
       - 'js/main.js'
       - 'js/stats.js'
-      - 'js/fluid-bg.js'
+      - 'js/bg.js'
       - '.github/workflows/build-assets.yml'
   workflow_dispatch:
 
@@ -37,7 +37,17 @@ jobs:
           node-version: '22'
 
       - name: Build minified CSS/JS
-        run: npx --yes esbuild@0.25.0 css/icons.css --minify --outfile=css/icons.min.css && npx --yes esbuild@0.25.0 css/apple-design.css --minify --outfile=css/apple-design.min.css && npx --yes esbuild@0.25.0 css/fonts-selfhost.css --minify --outfile=css/fonts-selfhost.min.css && npx --yes esbuild@0.25.0 js/data.js --minify --outfile=js/data.min.js && npx --yes esbuild@0.25.0 js/app.js --minify --outfile=js/app.min.js && npx --yes esbuild@0.25.0 js/main.js --minify --outfile=js/main.min.js && npx --yes esbuild@0.25.0 js/stats.js --minify --outfile=js/stats.min.js && npx --yes esbuild@0.25.0 js/fluid-bg.js --minify --outfile=js/fluid-bg.min.js
+        run: |
+          npx --yes esbuild@0.25.0 css/icons.css --minify --outfile=css/icons.min.css
+          npx --yes esbuild@0.25.0 css/apple-design.css --minify --outfile=css/apple-design.min.css
+          npx --yes esbuild@0.25.0 css/fonts-selfhost.css --minify --outfile=css/fonts-selfhost.min.css
+          cat css/fonts-selfhost.min.css css/icons.min.css css/apple-design.min.css | npx --yes esbuild@0.25.0 --minify --loader=css > css/site.min.css
+          npx --yes esbuild@0.25.0 js/data.js --minify --outfile=js/data.min.js
+          npx --yes esbuild@0.25.0 js/app.js --minify --outfile=js/app.min.js
+          npx --yes esbuild@0.25.0 js/main.js --minify --outfile=js/main.min.js
+          npx --yes esbuild@0.25.0 js/stats.js --minify --outfile=js/stats.min.js
+          npx --yes esbuild@0.25.0 js/bg.js --minify --outfile=js/bg.min.js
+          cat js/data.js js/app.js js/stats.js js/main.js js/bg.js | npx --yes esbuild@0.25.0 --minify --loader=js > js/site.min.js
 
       - name: Commit updated minified assets
         run: |
@@ -47,6 +57,6 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add css/icons.min.css css/apple-design.min.css css/fonts-selfhost.min.css js/data.min.js js/app.min.js js/main.min.js js/stats.min.js js/fluid-bg.min.js
+          git add css/icons.min.css css/apple-design.min.css css/fonts-selfhost.min.css css/site.min.css js/data.min.js js/app.min.js js/main.min.js js/stats.min.js js/bg.min.js js/site.min.js
           git commit -m "chore: rebuild minified assets"
           git push

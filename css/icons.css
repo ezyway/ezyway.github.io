@@ -8,7 +8,7 @@
   font-style: normal;
   font-weight: 900;
   font-display: swap;
-  src: url("../fonts/fontawesome/fa-solid-900.woff2") format("woff2");
+  src: url("../fonts/fontawesome/fa-solid-900.subset.woff2") format("woff2");
 }
 
 @font-face {
@@ -16,7 +16,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("../fonts/fontawesome/fa-regular-400.woff2") format("woff2");
+  src: url("../fonts/fontawesome/fa-regular-400.subset.woff2") format("woff2");
 }
 
 @font-face {
@@ -24,7 +24,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("../fonts/fontawesome/fa-brands-400.woff2") format("woff2");
+  src: url("../fonts/fontawesome/fa-brands-400.subset.woff2") format("woff2");
 }
 
 /* Base Icon Styling */

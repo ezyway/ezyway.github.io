@@ -73,6 +73,19 @@
     var navItems = document.querySelectorAll(".nav-links li");
     var navSectionLabel = document.getElementById("nav-section-label");
     var currentNavId = null;
+    var sectionOffsets = [];
+
+    function measureSectionOffsets() {
+      sectionOffsets = sections.map(function (section) {
+        return { id: section.id, top: section.offsetTop };
+      });
+    }
+    measureSectionOffsets();
+    window.addEventListener("resize", measureSectionOffsets, { passive: true });
+    window.addEventListener("load", measureSectionOffsets);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(measureSectionOffsets);
+    }
 
     function setNavSectionLabel(text) {
       if (!navSectionLabel || !text || navSectionLabel.textContent === text) return;
@@ -89,10 +102,10 @@
 
     function highlightNav() {
       var scrollPos = window.scrollY + window.innerHeight * 0.28;
-      var currentId = sections.length ? sections[0].id : null;
+      var currentId = sectionOffsets.length ? sectionOffsets[0].id : null;
 
-      sections.forEach(function (section) {
-        if (section.offsetTop <= scrollPos) {
+      sectionOffsets.forEach(function (section) {
+        if (section.top <= scrollPos) {
           currentId = section.id;
         }
       });

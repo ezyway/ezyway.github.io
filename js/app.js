@@ -108,6 +108,29 @@ function initHeroTerminal() {
   var charIndex = 0;
   var isDeleting = false;
   var timeoutId = null;
+  var isPaused = document.hidden;
+  var resumeFn = null;
+
+  // Pause the typing loop while the hero is offscreen or the tab is hidden.
+  function queue(fn, delay) {
+    timeoutId = setTimeout(function () {
+      if (isPaused) {
+        resumeFn = fn;
+        return;
+      }
+      fn();
+    }, delay);
+  }
+
+  function setPaused(paused) {
+    if (isPaused === paused) return;
+    isPaused = paused;
+    if (!isPaused && resumeFn) {
+      var fn = resumeFn;
+      resumeFn = null;
+      queue(fn, 0);
+    }
+  }
 
   function scrollToLogsBottom() {
     if (logsBody) {
@@ -125,10 +148,10 @@ function initHeroTerminal() {
 
       if (charIndex < fullCmd.length) {
         var typingSpeed = 28 + Math.random() * 20;
-        timeoutId = setTimeout(typeStep, typingSpeed);
+        queue(typeStep, typingSpeed);
       } else {
         // Command typed completely! Stream badge into Live Logs window
-        timeoutId = setTimeout(function() {
+        queue(function() {
           var badgeEl = document.createElement("div");
           badgeEl.className = "terminal-badge-item";
           badgeEl.innerHTML = '<span class="terminal-output-tag tag-' + item.tagType + '">' + item.tag + '</span> ' + item.output;
@@ -141,7 +164,7 @@ function initHeroTerminal() {
           scrollToLogsBottom();
 
           // Wait brief reading pause, then command disappears (clears from CLI)
-          timeoutId = setTimeout(function() {
+          queue(function() {
             isDeleting = true;
             typeStep();
           }, 1100);
@@ -155,15 +178,28 @@ function initHeroTerminal() {
       if (charIndex === 0) {
         isDeleting = false;
         currentIndex = (currentIndex + 1) % prompts.length;
-        timeoutId = setTimeout(typeStep, 350);
+        queue(typeStep, 350);
         return;
       }
       var deletingSpeed = 12;
-      timeoutId = setTimeout(typeStep, deletingSpeed);
+      queue(typeStep, deletingSpeed);
     }
   }
 
   typeStep();
+
+  var introSection = document.getElementById("intro");
+  var heroVisible = true;
+  function syncPaused() {
+    setPaused(document.hidden || !heroVisible);
+  }
+  if (introSection && "IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      heroVisible = entries[0].isIntersecting;
+      syncPaused();
+    }, { rootMargin: "80px 0px" }).observe(introSection);
+  }
+  document.addEventListener("visibilitychange", syncPaused);
 
   // Interactive Command Chips for direct execution
   var triggerChips = document.querySelectorAll(".terminal-cmd-chip");
@@ -216,7 +252,7 @@ function initHeroTerminal() {
       scrollToLogsBottom();
 
       // Resume auto-typing loop after 3.5 seconds
-      timeoutId = setTimeout(function() {
+      queue(function() {
         isDeleting = true;
         charIndex = cmdToRun.length;
         typeStep();

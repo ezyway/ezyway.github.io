@@ -46,18 +46,18 @@
   </script>
 
   <!-- Typography & Fonts -->
-  <!-- Self-hosted fonts (Inter + JetBrains Mono, latin/latin-ext) -->
-  <link rel="preload" href="fonts/inter/inter-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/inter/inter-700-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/jetbrains-mono/jetbrains-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/fonts-selfhost.min.css?v=1.0.0">
+  <!-- Self-hosted, glyph-subset fonts; preload only those used above the fold -->
+  <link rel="preload" href="fonts/inter/inter-400-latin.subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/inter/inter-700-latin.subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/jetbrains-mono/jetbrains-mono-400-latin.subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/fontawesome/fa-solid-900.subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/fontawesome/fa-brands-400.subset.woff2" as="font" type="font/woff2" crossorigin>
 
-  <!-- CSS Stylesheets -->
-  <link rel="preload" href="fonts/fontawesome/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/fontawesome/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/fontawesome/fa-regular-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/icons.min.css?v=2.3.0">
-  <link rel="stylesheet" href="css/apple-design.min.css?v=2.5.8">
+  <!-- Single bundled stylesheet (fonts + icons + design system) -->
+  <link rel="stylesheet" href="css/site.min.css?v=3.1.0">
+
+  <!-- Application bundle (deferred: never blocks first paint) -->
+  <script src="js/site.min.js?v=3.1.0" defer></script>
 
   <!-- Favicon -->
   <link rel="icon" href="favi.ico" type="image/x-icon">
@@ -68,9 +68,12 @@
   <a class="skip-link" href="#about">Skip to content</a>
   <div class="scroll-progress" aria-hidden="true"><span class="scroll-progress-bar"></span></div>
 
-  <!-- Ambient Fluid Canvas & Mesh Background -->
-  <div id="fluid-bg" aria-hidden="true"></div>
-  <div class="ambient-glow-mesh" aria-hidden="true"></div>
+  <!-- Interactive ambient background -->
+  <div class="site-bg" id="site-bg" aria-hidden="true">
+    <div class="site-bg-move"><div class="site-bg-gradient"></div></div>
+    <canvas class="site-bg-dots" id="site-bg-dots"></canvas>
+    <div class="site-bg-spotlight"></div>
+  </div>
 
   <!-- Mobile Navigation Backdrop Overlay -->
   <div class="nav-backdrop" id="nav-backdrop" aria-hidden="true"></div>
@@ -465,24 +468,6 @@
       </a>
     </div>
   </footer>
-
-  <!-- JavaScript Files -->
-  <script src="js/data.min.js?v=2.2.6"></script>
-  <script src="js/app.min.js?v=2.2.5"></script>
-  <script src="js/stats.min.js?v=2.2.4"></script>
-  <script src="js/main.min.js?v=2.2.6"></script>
-  <script>
-    (function () {
-      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var small = window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
-      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-      var save = !!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')));
-      if (reduce || small || save) return;
-      var s = document.createElement('script');
-      s.src = 'js/fluid-bg.min.js?v=2.2.4';
-      document.body.appendChild(s);
-    })();
-  </script>
 
 </body>
 </html>
